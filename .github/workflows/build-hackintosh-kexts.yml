@@ -1,0 +1,156 @@
+name: Build Hackintosh QCA61x4A Wi-Fi & Bluetooth Kexts
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-bluetooth-kext:
+    name: Build QCABluetoothFirmware.kext (04CA:301F)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unpack archived project tree (if uploaded via Web UI)
+        run: |
+          if [ -f project_sources.tar.gz ] && [ ! -d Bluetooth-QCA ]; then
+            tar -xzf project_sources.tar.gz
+          fi
+
+      - name: Build Release & Debug QCABluetoothFirmware.kext
+        working-directory: Bluetooth-QCA
+        run: |
+          make clean
+          make kext
+
+      - name: Verify Mach-O Kext Bundle & Info.plist
+        working-directory: Bluetooth-QCA
+        run: |
+          plutil -lint build/Release/QCABluetoothFirmware.kext/Contents/Info.plist
+          plutil -lint build/Debug/QCABluetoothFirmware.kext/Contents/Info.plist
+          plutil -lint build/Release/QCABluetoothInjector.kext/Contents/Info.plist
+          file build/Release/QCABluetoothFirmware.kext/Contents/MacOS/QCABluetoothFirmware
+          nm -g build/Release/QCABluetoothFirmware.kext/Contents/MacOS/QCABluetoothFirmware | grep -E "_kmod_info|QCABluetoothFirmware"
+
+      - name: Upload QCABluetooth Kexts Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QCABluetoothFirmware-Kexts
+          path: |
+            Bluetooth-QCA/build/Release/QCABluetoothFirmware.kext
+            Bluetooth-QCA/build/Debug/QCABluetoothFirmware.kext
+            Bluetooth-QCA/build/Release/QCABluetoothInjector.kext
+
+  build-wifi-kext:
+    name: Build Ath10kMac.kext (168C:003E / 11AD:0847 rev 0x32)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unpack archived project tree (if uploaded via Web UI)
+        run: |
+          if [ -f project_sources.tar.gz ] && [ ! -d WiFi-Ath10kMac ]; then
+            tar -xzf project_sources.tar.gz
+          fi
+
+      - name: Bootstrap, Patch & Build Ath10kMac + Connectivity App
+        working-directory: WiFi-Ath10kMac
+        run: |
+          chmod +x bootstrap_and_build.sh
+          ./bootstrap_and_build.sh
+
+      - name: Upload Ath10kMac Wi-Fi Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QCA6174-WiFi-Ath10kMac
+          path: WiFi-Ath10kMac/dist/
+
+  package-opencore-bundle:
+    name: Assemble Complete OpenCore EFI Kext Bundle
+    needs: [ build-bluetooth-kext, build-wifi-kext ]
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unpack archived project tree (if uploaded via Web UI)
+        run: |
+          if [ -f project_sources.tar.gz ] && [ ! -d OpenCore ]; then
+            tar -xzf project_sources.tar.gz
+          fi
+
+      - name: Download Built Bluetooth Kexts
+        uses: actions/download-artifact@v4
+        with:
+          name: QCABluetoothFirmware-Kexts
+          path: staging/bt
+
+      - name: Download Built Wi-Fi Kext
+        uses: actions/download-artifact@v4
+        with:
+          name: QCA6174-WiFi-Ath10kMac
+          path: staging/wifi
+
+      - name: Fetch Latest Companion Acidanthera Kexts (Lilu + BlueToolFixup)
+        run: |
+          mkdir -p bundle/EFI/OC/Kexts bundle/Debug bundle/Apps
+          python3 - <<'PY'
+          import json, urllib.request, zipfile, io, shutil
+          from pathlib import Path
+
+          def fetch_latest_release_zip(repo: str, keyword: str, dest_dir: Path):
+              api = f"https://api.github.com/repos/{repo}/releases/latest"
+              req = urllib.request.Request(api, headers={"User-Agent": "QCA61x4A-Packager"})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  rel = json.loads(r.read().decode())
+              for asset in rel.get("assets", []):
+                  name = asset["name"]
+                  if keyword in name.upper() and name.endswith(".zip"):
+                      print(f"Downloading {name} from {repo}...")
+                      with urllib.request.urlopen(asset["browser_download_url"], timeout=60) as zr:
+                          zdata = zr.read()
+                      with zipfile.ZipFile(io.BytesIO(zdata)) as zf:
+                          zf.extractall(dest_dir)
+                      return
+              raise RuntimeError(f"Could not find {keyword} zip in {repo}")
+
+          tmp = Path("staging/acidanthera")
+          fetch_latest_release_zip("acidanthera/Lilu", "RELEASE", tmp / "lilu")
+          fetch_latest_release_zip("acidanthera/BrcmPatchRAM", "RELEASE", tmp / "brcm")
+
+          for kext_name, root in [("Lilu.kext", tmp / "lilu"), ("BlueToolFixup.kext", tmp / "brcm")]:
+              found = next(root.rglob(kext_name))
+              shutil.copytree(found, Path("bundle/EFI/OC/Kexts") / kext_name)
+              print(f"Staged {kext_name}")
+          PY
+
+      - name: Assemble Final OpenCore Package
+        run: |
+          cp -R staging/bt/Release/QCABluetoothFirmware.kext bundle/EFI/OC/Kexts/
+          cp -R staging/bt/Debug/QCABluetoothFirmware.kext bundle/Debug/
+          cp -R staging/bt/Release/QCABluetoothInjector.kext bundle/Debug/
+          cp -R staging/wifi/Ath10kMac.kext bundle/EFI/OC/Kexts/
+          find staging/wifi -maxdepth 2 -name "*.app" -exec cp -R {} bundle/Apps/ ; || true
+          cp OpenCore/config-qca61x4a-snippet.plist bundle/EFI/OC/
+          cp README.md bundle/
+          cd bundle && zip -qry ../Hackintosh-QCA61x4A-OpenCore-Bundle.zip .
+
+      - name: Upload Complete OpenCore Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hackintosh-QCA61x4A-OpenCore-Bundle
+          path: Hackintosh-QCA61x4A-OpenCore-Bundle.zip
+
+      - name: Publish GitHub Release (on version tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Hackintosh-QCA61x4A-OpenCore-Bundle.zip
