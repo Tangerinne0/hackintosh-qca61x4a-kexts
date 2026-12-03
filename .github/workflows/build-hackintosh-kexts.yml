@@ -99,12 +99,18 @@ jobs:
           name: QCA6174-WiFi-Ath10kMac
           path: staging/wifi
 
-      - name: Fetch Latest Companion Acidanthera Kexts (Lilu + BlueToolFixup)
+      - name: Fetch Companion Kexts & Assemble Final Zip
         run: |
-          mkdir -p bundle/EFI/OC/Kexts bundle/Debug bundle/Apps
           python3 - <<'PY'
           import json, urllib.request, zipfile, io, shutil
           from pathlib import Path
+
+          bundle = Path("bundle")
+          kexts_dir = bundle / "EFI" / "OC" / "Kexts"
+          debug_dir = bundle / "Debug"
+          apps_dir = bundle / "Apps"
+          for d in (kexts_dir, debug_dir, apps_dir):
+              d.mkdir(parents=True, exist_ok=True)
 
           def fetch_latest_release_zip(repo: str, keyword: str, dest_dir: Path):
               api = f"https://api.github.com/repos/{repo}/releases/latest"
@@ -128,19 +134,27 @@ jobs:
 
           for kext_name, root in [("Lilu.kext", tmp / "lilu"), ("BlueToolFixup.kext", tmp / "brcm")]:
               found = next(root.rglob(kext_name))
-              shutil.copytree(found, Path("bundle/EFI/OC/Kexts") / kext_name)
+              shutil.copytree(found, kexts_dir / kext_name)
               print(f"Staged {kext_name}")
-          PY
 
-      - name: Assemble Final OpenCore Package
-        run: |
-          cp -R staging/bt/Release/QCABluetoothFirmware.kext bundle/EFI/OC/Kexts/
-          cp -R staging/bt/Debug/QCABluetoothFirmware.kext bundle/Debug/
-          cp -R staging/bt/Release/QCABluetoothInjector.kext bundle/Debug/
-          cp -R staging/wifi/Ath10kMac.kext bundle/EFI/OC/Kexts/
-          find staging/wifi -maxdepth 2 -name "*.app" -exec cp -R {} bundle/Apps/ ; || true
-          cp OpenCore/config-qca61x4a-snippet.plist bundle/EFI/OC/
-          cp README.md bundle/
+          for p in Path("staging/bt").rglob("QCABluetoothFirmware.kext"):
+              if "Debug" in p.parts:
+                  shutil.copytree(p, debug_dir / "QCABluetoothFirmware.kext")
+              else:
+                  shutil.copytree(p, kexts_dir / "QCABluetoothFirmware.kext")
+
+          for p in Path("staging/bt").rglob("QCABluetoothInjector.kext"):
+              shutil.copytree(p, debug_dir / "QCABluetoothInjector.kext")
+
+          for p in Path("staging/wifi").rglob("Ath10kMac.kext"):
+              shutil.copytree(p, kexts_dir / "Ath10kMac.kext")
+
+          for p in Path("staging/wifi").rglob("*.app"):
+              shutil.copytree(p, apps_dir / p.name)
+
+          shutil.copy2("OpenCore/config-qca61x4a-snippet.plist", bundle / "EFI" / "OC" / "config-qca61x4a-snippet.plist")
+          shutil.copy2("README.md", bundle / "README.md")
+          PY
           cd bundle && zip -qry ../Hackintosh-QCA61x4A-OpenCore-Bundle.zip .
 
       - name: Upload Complete OpenCore Bundle
