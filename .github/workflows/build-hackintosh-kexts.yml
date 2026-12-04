@@ -49,7 +49,7 @@ jobs:
             Bluetooth-QCA/build/Release/QCABluetoothInjector.kext
 
   build-wifi-kext:
-    name: Build Ath10kMac.kext (168C:003E / 11AD:0847 rev 0x32)
+    name: Build Ath10kMac.kext + WPA2 AutoConnect + Recovery CLI
     runs-on: macos-latest
     steps:
       - name: Checkout repository
@@ -61,7 +61,7 @@ jobs:
             tar -xzf project_sources.tar.gz
           fi
 
-      - name: Bootstrap, Patch & Build Ath10kMac + Connectivity App
+      - name: Bootstrap, Patch & Build Ath10kMac + AutoConnect + CLI + App
         working-directory: WiFi-Ath10kMac
         run: |
           chmod +x bootstrap_and_build.sh
@@ -93,7 +93,7 @@ jobs:
           name: QCABluetoothFirmware-Kexts
           path: staging/bt
 
-      - name: Download Built Wi-Fi Kext
+      - name: Download Built Wi-Fi Kext & Tools
         uses: actions/download-artifact@v4
         with:
           name: QCA6174-WiFi-Ath10kMac
@@ -102,19 +102,24 @@ jobs:
       - name: Fetch Companion Kexts & Assemble Final Zip
         run: |
           python3 - <<'PY'
-          import json, urllib.request, zipfile, io, shutil
+          import json, os, urllib.request, zipfile, io, shutil, stat
           from pathlib import Path
 
           bundle = Path("bundle")
           kexts_dir = bundle / "EFI" / "OC" / "Kexts"
           debug_dir = bundle / "Debug"
           apps_dir = bundle / "Apps"
-          for d in (kexts_dir, debug_dir, apps_dir):
+          tools_dir = bundle / "Tools"
+          for d in (kexts_dir, debug_dir, apps_dir, tools_dir):
               d.mkdir(parents=True, exist_ok=True)
 
           def fetch_latest_release_zip(repo: str, keyword: str, dest_dir: Path):
               api = f"https://api.github.com/repos/{repo}/releases/latest"
-              req = urllib.request.Request(api, headers={"User-Agent": "QCA61x4A-Packager"})
+              headers = {"User-Agent": "QCA61x4A-Packager"}
+              token = os.environ.get("GITHUB_TOKEN")
+              if token:
+                  headers["Authorization"] = f"Bearer {token}"
+              req = urllib.request.Request(api, headers=headers)
               with urllib.request.urlopen(req, timeout=30) as r:
                   rel = json.loads(r.read().decode())
               for asset in rel.get("assets", []):
@@ -134,28 +139,37 @@ jobs:
 
           for kext_name, root in [("Lilu.kext", tmp / "lilu"), ("BlueToolFixup.kext", tmp / "brcm")]:
               found = next(root.rglob(kext_name))
-              shutil.copytree(found, kexts_dir / kext_name)
+              shutil.copytree(found, kexts_dir / kext_name, symlinks=True, dirs_exist_ok=True)
               print(f"Staged {kext_name}")
 
           for p in Path("staging/bt").rglob("QCABluetoothFirmware.kext"):
-              if "Debug" in p.parts:
-                  shutil.copytree(p, debug_dir / "QCABluetoothFirmware.kext")
-              else:
-                  shutil.copytree(p, kexts_dir / "QCABluetoothFirmware.kext")
+              dest = (debug_dir if "Debug" in p.parts else kexts_dir) / "QCABluetoothFirmware.kext"
+              shutil.copytree(p, dest, symlinks=True, dirs_exist_ok=True)
 
           for p in Path("staging/bt").rglob("QCABluetoothInjector.kext"):
-              shutil.copytree(p, debug_dir / "QCABluetoothInjector.kext")
+              shutil.copytree(p, debug_dir / "QCABluetoothInjector.kext", symlinks=True, dirs_exist_ok=True)
 
           for p in Path("staging/wifi").rglob("Ath10kMac.kext"):
-              shutil.copytree(p, kexts_dir / "Ath10kMac.kext")
+              shutil.copytree(p, kexts_dir / "Ath10kMac.kext", symlinks=True, dirs_exist_ok=True)
 
           for p in Path("staging/wifi").rglob("*.app"):
-              shutil.copytree(p, apps_dir / p.name)
+              shutil.copytree(p, apps_dir / p.name, symlinks=True, dirs_exist_ok=True)
+
+          for p in Path("staging/wifi").rglob("ath10k-cli"):
+              dest_cli = tools_dir / "ath10k-cli"
+              shutil.copy2(p, dest_cli)
+              dest_cli.chmod(dest_cli.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+          cfg_script = Path("WiFi-Ath10kMac/configure_wifi_autoconnect.py")
+          if cfg_script.is_file():
+              shutil.copy2(cfg_script, tools_dir / "configure_wifi_autoconnect.py")
 
           shutil.copy2("OpenCore/config-qca61x4a-snippet.plist", bundle / "EFI" / "OC" / "config-qca61x4a-snippet.plist")
           shutil.copy2("README.md", bundle / "README.md")
           PY
           cd bundle && zip -qry ../Hackintosh-QCA61x4A-OpenCore-Bundle.zip .
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload Complete OpenCore Bundle
         uses: actions/upload-artifact@v4

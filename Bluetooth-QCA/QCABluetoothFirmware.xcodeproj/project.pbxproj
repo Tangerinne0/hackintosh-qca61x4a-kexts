@@ -1,0 +1,242 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000010000000000000001 /* QCAFirmwareStore.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000004 /* QCAFirmwareStore.cpp */; };
+		A10000010000000000000002 /* QCARomeUSBController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000006 /* QCARomeUSBController.cpp */; };
+		A10000010000000000000003 /* QCABluetoothFirmware.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000008 /* QCABluetoothFirmware.cpp */; };
+		A10000010000000000000004 /* libkmod.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A2000001000000000000000A /* libkmod.a */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A20000010000000000000001 /* QCALog.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = QCALog.hpp; sourceTree = "<group>"; };
+		A20000010000000000000002 /* QCAProtocol.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = QCAProtocol.hpp; sourceTree = "<group>"; };
+		A20000010000000000000003 /* QCAFirmwareStore.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = QCAFirmwareStore.hpp; sourceTree = "<group>"; };
+		A20000010000000000000004 /* QCAFirmwareStore.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = QCAFirmwareStore.cpp; sourceTree = "<group>"; };
+		A20000010000000000000005 /* QCARomeUSBController.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = QCARomeUSBController.hpp; sourceTree = "<group>"; };
+		A20000010000000000000006 /* QCARomeUSBController.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = QCARomeUSBController.cpp; sourceTree = "<group>"; };
+		A20000010000000000000007 /* QCABluetoothFirmware.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = QCABluetoothFirmware.hpp; sourceTree = "<group>"; };
+		A20000010000000000000008 /* QCABluetoothFirmware.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = QCABluetoothFirmware.cpp; sourceTree = "<group>"; };
+		A20000010000000000000009 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A2000001000000000000000A /* libkmod.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libkmod.a; path = MacKernelSDK/Library/x86_64/libkmod.a; sourceTree = "<group>"; };
+		A2000001000000000000000B /* QCABluetoothFirmware.kext */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = QCABluetoothFirmware.kext; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A30000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000004 /* libkmod.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A40000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				A40000010000000000000002 /* QCABluetoothFirmware */,
+				A40000010000000000000003 /* Frameworks */,
+				A40000010000000000000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A40000010000000000000002 /* QCABluetoothFirmware */ = {
+			isa = PBXGroup;
+			children = (
+				A20000010000000000000001 /* QCALog.hpp */,
+				A20000010000000000000002 /* QCAProtocol.hpp */,
+				A20000010000000000000003 /* QCAFirmwareStore.hpp */,
+				A20000010000000000000004 /* QCAFirmwareStore.cpp */,
+				A20000010000000000000005 /* QCARomeUSBController.hpp */,
+				A20000010000000000000006 /* QCARomeUSBController.cpp */,
+				A20000010000000000000007 /* QCABluetoothFirmware.hpp */,
+				A20000010000000000000008 /* QCABluetoothFirmware.cpp */,
+				A20000010000000000000009 /* Info.plist */,
+			);
+			path = QCABluetoothFirmware;
+			sourceTree = "<group>";
+		};
+		A40000010000000000000003 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				A2000001000000000000000A /* libkmod.a */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		A40000010000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A2000001000000000000000B /* QCABluetoothFirmware.kext */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A50000010000000000000001 /* QCABluetoothFirmware */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A80000010000000000000002 /* Build configuration list for PBXNativeTarget "QCABluetoothFirmware" */;
+			buildPhases = (
+				A60000010000000000000001 /* Prepare Firmware & MacKernelSDK */,
+				A70000010000000000000001 /* Sources */,
+				A30000010000000000000001 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = QCABluetoothFirmware;
+			productName = QCABluetoothFirmware;
+			productReference = A2000001000000000000000B /* QCABluetoothFirmware.kext */;
+			productType = "com.apple.product-type.kernel-extension.iokit";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A90000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 1540;
+			};
+			buildConfigurationList = A80000010000000000000001 /* Build configuration list for PBXProject "QCABluetoothFirmware" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+			);
+			mainGroup = A40000010000000000000001;
+			productRefGroup = A40000010000000000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A50000010000000000000001 /* QCABluetoothFirmware */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		A60000010000000000000001 /* Prepare Firmware & MacKernelSDK */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Prepare Firmware & MacKernelSDK";
+			outputPaths = (
+				"$(PROJECT_DIR)/QCABluetoothFirmware/GeneratedFirmwareData.inc",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nif [ ! -d \"${PROJECT_DIR}/MacKernelSDK/Headers\" ]; then\n  git clone --depth 1 https://github.com/acidanthera/MacKernelSDK.git \"${PROJECT_DIR}/MacKernelSDK\"\nfi\npython3 \"${PROJECT_DIR}/scripts/embed_qca_firmware.py\" --fetch\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A70000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000001 /* QCAFirmwareStore.cpp in Sources */,
+				A10000010000000000000002 /* QCARomeUSBController.cpp in Sources */,
+				A10000010000000000000003 /* QCABluetoothFirmware.cpp in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		AA0000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = x86_64;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CODE_SIGN_IDENTITY = "-";
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				ONLY_ACTIVE_ARCH = NO;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		AA0000010000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = x86_64;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CODE_SIGN_IDENTITY = "-";
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		AA0000010000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				INFOPLIST_FILE = QCABluetoothFirmware/Info.plist;
+				KERNEL_EXTENSION_HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/MacKernelSDK/Headers";
+				KERNEL_FRAMEWORK_HEADERS = "$(PROJECT_DIR)/MacKernelSDK/Headers";
+				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/MacKernelSDK/Library/x86_64";
+				MODULE_NAME = com.hackintosh.QCABluetoothFirmware;
+				MODULE_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hackintosh.QCABluetoothFirmware;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				WRAPPER_EXTENSION = kext;
+			};
+			name = Debug;
+		};
+		AA0000010000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = QCABluetoothFirmware/Info.plist;
+				KERNEL_EXTENSION_HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/MacKernelSDK/Headers";
+				KERNEL_FRAMEWORK_HEADERS = "$(PROJECT_DIR)/MacKernelSDK/Headers";
+				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/MacKernelSDK/Library/x86_64";
+				MODULE_NAME = com.hackintosh.QCABluetoothFirmware;
+				MODULE_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hackintosh.QCABluetoothFirmware;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				WRAPPER_EXTENSION = kext;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A80000010000000000000001 /* Build configuration list for PBXProject "QCABluetoothFirmware" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000010000000000000001 /* Debug */,
+				AA0000010000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A80000010000000000000002 /* Build configuration list for PBXNativeTarget "QCABluetoothFirmware" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000010000000000000003 /* Debug */,
+				AA0000010000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A90000010000000000000001 /* Project object */;
+}

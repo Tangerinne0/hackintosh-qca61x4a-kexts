@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Сниппет настроек OpenCore (config.plist) для Qualcomm Atheros QCA61x4A:
+         Wi-Fi:     PCI\VEN_168C&DEV_003E&SUBSYS_084711AD&REV_32 -> Ath10kMac.kext
+         Bluetooth: USB\VID_04CA&PID_301F                       -> QCABluetoothFirmware.kext + BlueToolFixup.kext
+         Целевая ОС: macOS Sonoma 14 / Sequoia 15+ (Darwin 23.0.0+) -->
+    <key>Kernel</key>
+    <dict>
+        <key>Add</key>
+        <array>
+            <dict>
+                <key>Arch</key>
+                <string>x86_64</string>
+                <key>BundlePath</key>
+                <string>Lilu.kext</string>
+                <key>Comment</key>
+                <string>Acidanthera Lilu patching engine (must load first)</string>
+                <key>Enabled</key>
+                <true/>
+                <key>ExecutablePath</key>
+                <string>Contents/MacOS/Lilu</string>
+                <key>MaxKernel</key>
+                <string></string>
+                <key>MinKernel</key>
+                <string></string>
+                <key>PlistPath</key>
+                <string>Contents/Info.plist</string>
+            </dict>
+            <dict>
+                <key>Arch</key>
+                <string>x86_64</string>
+                <key>BundlePath</key>
+                <string>BlueToolFixup.kext</string>
+                <key>Comment</key>
+                <string>Enables third-party USB Bluetooth controllers on Monterey/Ventura/Sonoma/Sequoia</string>
+                <key>Enabled</key>
+                <true/>
+                <key>ExecutablePath</key>
+                <string>Contents/MacOS/BlueToolFixup</string>
+                <key>MaxKernel</key>
+                <string></string>
+                <key>MinKernel</key>
+                <string>21.0.0</string>
+                <key>PlistPath</key>
+                <string>Contents/Info.plist</string>
+            </dict>
+            <dict>
+                <key>Arch</key>
+                <string>x86_64</string>
+                <key>BundlePath</key>
+                <string>QCABluetoothFirmware.kext</string>
+                <key>Comment</key>
+                <string>QCA Rome 3.2 USB Bluetooth Firmware Uploader (04CA:301F)</string>
+                <key>Enabled</key>
+                <true/>
+                <key>ExecutablePath</key>
+                <string>Contents/MacOS/QCABluetoothFirmware</string>
+                <key>MaxKernel</key>
+                <string></string>
+                <key>MinKernel</key>
+                <string>20.0.0</string>
+                <key>PlistPath</key>
+                <string>Contents/Info.plist</string>
+            </dict>
+            <dict>
+                <key>Arch</key>
+                <string>x86_64</string>
+                <key>BundlePath</key>
+                <string>Ath10kMac.kext</string>
+                <key>Comment</key>
+                <string>Qualcomm Atheros QCA61x4A / QCA6174A Wi-Fi Driver (168C:003E rev 0x32)</string>
+                <key>Enabled</key>
+                <true/>
+                <key>ExecutablePath</key>
+                <string>Contents/MacOS/Ath10kMac</string>
+                <key>MaxKernel</key>
+                <string></string>
+                <key>MinKernel</key>
+                <string>20.0.0</string>
+                <key>PlistPath</key>
+                <string>Contents/Info.plist</string>
+            </dict>
+        </array>
+    </dict>
+    <key>NVRAM</key>
+    <dict>
+        <key>Add</key>
+        <dict>
+            <key>7C436110-AB2A-4BBB-A880-FE41995C9F82</key>
+            <dict>
+                <!-- Добавьте -btlfxallowanyaddr (и при отладке -qcabtdbg) к вашим текущим boot-args -->
+                <key>boot-args</key>
+                <string>-v -btlfxallowanyaddr</string>
+                <key>bluetoothExternalDongleFailed</key>
+                <data>AA==</data>
+                <key>bluetoothInternalControllerInfo</key>
+                <data>AAAAAAAAAAAAAAAAAAA=</data>
+            </dict>
+        </dict>
+        <key>Delete</key>
+        <dict>
+            <key>7C436110-AB2A-4BBB-A880-FE41995C9F82</key>
+            <array>
+                <string>bluetoothExternalDongleFailed</string>
+                <string>bluetoothInternalControllerInfo</string>
+            </array>
+        </dict>
+    </dict>
+</dict>
+</plist>

@@ -1,0 +1,12 @@
+# Build outputs & fetched upstream SDKs/firmware
+Bluetooth-QCA/build/
+Bluetooth-QCA/MacKernelSDK/
+Bluetooth-QCA/QCABluetoothFirmware/GeneratedFirmwareData.inc
+WiFi-Ath10kMac/upstream/
+WiFi-Ath10kMac/dist/
+staging/
+bundle/
+*.zip
+.DS_Store
+__pycache__/
+*.pyc
